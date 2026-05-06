@@ -51,36 +51,36 @@ Kubectl Assistant is an intelligent assistant that helps users generate Kubernet
 
 ## Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
-│                      Frontend (React)                        │
-│                     http://localhost:5173                   │
+│                      Frontend (React)                       │
+│                    http://localhost:5173                    │
 └────────────────────────────┬────────────────────────────────┘
                              │
                              ▼
 ┌─────────────────────────────────────────────────────────────┐
-│                     FastAPI Backend                          │
-│                      Port: 8000                              │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐    │
-│  │ Router   │  │ Intent   │  │ Retrieval│  │ Ingestion│    │
-│  │          │  │ Classifier│  │          │  │          │    │
-│  └─────┬─────┘  └──────────┘  └────┬─────┘  └──────────┘    │
-│        │                            │                        │
-│        ▼                            ▼                        │
-│  ┌─────────────────────────────┐                           │
-│  │      main.py (Core Logic)    │                           │
-│  │  - Command generation        │                           │
-│  │  - Slot extraction           │                           │
-│  │  - Rule-based fallback       │                           │
-│  │  - LLM generation            │                           │
-│  └──────────────┬───────────────┘                           │
-│                 │                                            │
-│        ┌────────┴────────┐                                    │
-│        ▼                ▼                                    │
-│  ┌───────────┐    ┌──────────────┐                           │
-│  │ ChromaDB  │    │   LLM Model  │                           │
-│  │ (RAG)     │    │ (Qwen 1.5B)  │                           │
-│  └───────────┘    └──────────────┘                           │
+│                       FastAPI Backend                       │
+│                         Port: 8000                          │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐     │
+│  │  Router  │  │  Intent  │  │Retrieval │  │Ingestion │     │
+│  │          │  │Classifier│  │          │  │          │     │
+│  └────┬─────┘  └──────────┘  └────┬─────┘  └──────────┘     │
+│       │                           │                         │
+│       ▼                           ▼                         │
+│  ┌─────────────────────────────┐                            │
+│  │    main.py (Core Logic)     │                            │
+│  │ - Command generation        │                            │
+│  │ - Slot extraction           │                            │
+│  │ - Rule-based fallback       │                            │
+│  │ - LLM generation            │                            │
+│  └──────────────┬──────────────┘                            │
+│                 │                                           │
+│        ┌────────┴────────┐                                  │
+│        ▼                 ▼                                  │
+│  ┌───────────┐   ┌───────────────┐                          │
+│  │ ChromaDB  │   │   LLM Model   │                          │
+│  │   (RAG)   │   │  (Qwen 1.5B)  │                          │
+│  └───────────┘   └───────────────┘                          │
 └─────────────────────────────────────────────────────────────┘
 ```
 
