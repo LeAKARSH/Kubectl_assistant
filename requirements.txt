@@ -1,0 +1,17 @@
+rich
+torch
+transformers
+peft
+trl
+datasets
+chromadb
+sentence-transformers
+bitsandbytes
+accelerate
+fastapi
+uvicorn[standard]
+python-multipart
+tiktoken
+pdfplumber
+python-docx
+easyocr

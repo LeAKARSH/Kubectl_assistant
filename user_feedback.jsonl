@@ -1,0 +1,13 @@
+{"prompt": "Create a pod named busybox-test that runs the command sleep 1000.", "chosen": "kubectl run busybox-test --image=busybox --restart=Never -- sleep 1000", "rejected": ""}
+{"prompt": "List pods with the label app=web and show their IP addresses.", "chosen": "kubectl get pods -l app=web -o wide", "rejected": "kubectl get pods -l app=web"}
+{"prompt": "Get nodes sorted by memory capacity (allocatable).", "chosen": "kubectl get nodes --sort-by=.status.allocatable.memory", "rejected": "kubectl top node -o=custom-columns=NAME:.metadata.name,MEMORY:.status.allocatable"}
+{"prompt": "List all pods in the default namespace.", "chosen": "kubectl get pods -n default", "rejected": ""}
+{"prompt": "Run a pod named curl-test using image curlimages/curl to make a request to http://example.com.", "chosen": "kubectl run curl-test --image=curlimages/curl --restart=Never -- curl http://example.com", "rejected": "kubectl run curl-test --image=curlimages/curl"}
+{"prompt": "Get events sorted by timestamp", "chosen": "kubectl get events --sort-by=.metadata.creationTimestamp", "rejected": "kubectl get events"}
+{"prompt": "List all services across all namespaces.", "chosen": "kubectl get services --all-namespaces", "rejected": ""}
+{"prompt": "List pods with label app=web and display their IP addresses.", "chosen": "kubectl get pods -l app=web -o wide", "rejected": "kubectl get pods -l app=web"}
+{"prompt": "List all pods in the default namespace", "chosen": "kubectl get pods -n default", "rejected": ""}
+{"prompt": "Get the YAML of a deployment named nginx-deployment.", "chosen": "kubectl get deployment nginx-deployment -o yaml", "rejected": ""}
+{"prompt": "List all pods in the default namespace that are in Pending state.", "chosen": "kubectl get pods --field-selector=status.phase=Pending", "rejected": "kubectl get pods -n default"}
+{"prompt": "Get events sorted by timestamp", "chosen": "kubectl get events --sort-by=.metadata.creationTimestamp", "rejected": ""}
+{"prompt": "Run a pod named curl-test using image curlimages/curl to make a request to http://example.com", "chosen": "kubectl run curl-test --image=curlimages/curl --restart=Never -- curl http://example.com", "rejected": ""}
