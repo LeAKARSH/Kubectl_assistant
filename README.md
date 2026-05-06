@@ -1,6 +1,31 @@
 # Kubectl Assistant
 
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10+-blue.svg" alt="Python Version">
+  <img src="https://img.shields.io/badge/Node.js-18+-green.svg" alt="Node Version">
+  <img src="https://img.shields.io/badge/License-MIT-orange.svg" alt="License">
+</p>
+
 An AI-powered Kubernetes command generator that converts natural language queries into accurate kubectl commands using RAG (Retrieval Augmented Generation) + LLM with Chain-of-Thought reasoning.
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Features](#features)
+- [Architecture](#architecture)
+- [Project Structure](#project-structure)
+- [Prerequisites](#prerequisites)
+- [Installation](#installation)
+- [Running the Application](#running-the-application)
+- [Usage Guide](#usage-guide)
+- [Configuration](#configuration)
+- [Document Ingestion](#document-ingestion)
+- [Fine-Tuning](#fine-tuning)
+- [Troubleshooting](#troubleshooting)
+- [API Reference](#api-reference)
+- [Security](#security)
+- [License](#license)
+- [Credits](#credits)
 
 ## Overview
 
@@ -10,8 +35,6 @@ Kubectl Assistant is an intelligent assistant that helps users generate Kubernet
 - **LLM-powered generation** with Chain-of-Thought (CoT) reasoning for complex queries
 - **RAG retrieval** from Kubernetes documentation datasets
 - **Document Q&A** for uploading and querying custom Kubernetes documentation
-
-This is a companion project to Kubectl Complete, providing the same core functionality with a streamlined setup.
 
 ## Features
 
@@ -64,7 +87,7 @@ This is a companion project to Kubectl Complete, providing the same core functio
 ## Project Structure
 
 ```
-Kubectl_assistant/
+kubectl-assistant/
 ├── main.py                  # Core CLI and command generation logic
 ├── api.py                   # FastAPI REST endpoints for web UI
 ├── router.py                # Intent classification and routing
@@ -76,6 +99,7 @@ Kubectl_assistant/
 ├── train_adapter.py         # LoRA fine-tuning with DPO
 ├── requirements.txt        # Python dependencies
 ├── run-all.ps1             # One-click startup script (Windows)
+├── run-all.sh              # One-click startup script (Linux/Mac)
 ├── user_feedback.jsonl     # Collected user feedback for training
 ├── k8s_rag_db/             # ChromaDB vector store for kubectl docs
 ├── merged_coder_1.5b/      # Downloaded base model (Qwen2.5-Coder-1.5B-Instruct)
@@ -100,10 +124,12 @@ Kubectl_assistant/
 
 ### Software Requirements
 
-- **Python**: 3.10 or higher
-- **Node.js**: 18 or higher
-- **npm**: Comes with Node.js
-- **Windows PowerShell**: For running `run-all.ps1`
+| Requirement | Version | Notes |
+|-------------|---------|-------|
+| Python | 3.10+ | Required for backend |
+| Node.js | 18+ | Required for frontend |
+| npm | Comes with Node.js | Package manager |
+| Git | 2.0+ | For cloning (optional) |
 
 ### Hardware Requirements
 
@@ -115,33 +141,51 @@ Kubectl_assistant/
 
 **Note**: The application runs on CPU by default. GPU accelerates LLM inference but is not required.
 
+### Platform Support
+
+- **Windows**: PowerShell with `run-all.ps1`
+- **Linux**: Bash with `run-all.sh` (or manual startup)
+- **macOS**: Bash with `run-all.sh` (or manual startup)
+
 ## Installation
 
-### 1. Navigate to the Project
+### 1. Clone or Navigate to the Project
 
-```powershell
-cd "C:\Local Disk D\Kubectl_assistant"
+```bash
+# If cloning from git
+git clone https://github.com/your-repo/kubectl-assistant.git
+cd kubectl-assistant
+
+# Or if already downloaded
+cd /path/to/kubectl-assistant
 ```
 
 ### 2. Create Python Virtual Environment
 
-```powershell
+```bash
+# Linux/Mac
+python3 -m venv venv
+
+# Windows
 python -m venv venv
 ```
 
 ### 3. Activate Virtual Environment
 
-```powershell
-# Windows
+```bash
+# Linux/Mac
+source venv/bin/activate
+
+# Windows (PowerShell)
 venv\Scripts\Activate
 
-# Or use the full path
-& "C:\Local Disk D\Kubectl_assistant\venv\Scripts\Activate.ps1"
+# Windows (CMD)
+venv\Scripts\activate.bat
 ```
 
 ### 4. Install Python Dependencies
 
-```powershell
+```bash
 pip install -r requirements.txt
 ```
 
@@ -166,7 +210,7 @@ The following packages will be installed:
 
 ### 5. Install Frontend Dependencies
 
-```powershell
+```bash
 cd ui
 npm install
 cd ..
@@ -176,15 +220,24 @@ cd ..
 
 While not strictly required, you can create a `.env` file for custom configuration:
 
-```env
+```bash
+# Linux/Mac
+cat > .env << 'EOF'
 HF_TOKEN=your_huggingface_token_here
 BASE_MODEL_PATH=merged_coder_1.5b
 CHROMA_DB_PATH=k8s_rag_db
+EOF
+
+# Windows
+echo HF_TOKEN=your_huggingface_token_here > .env
+echo BASE_MODEL_PATH=merged_coder_1.5b >> .env
+echo CHROMA_DB_PATH=k8s_rag_db >> .env
 ```
 
 **Getting a HuggingFace Token** (if needed):
 1. Go to [HuggingFace Settings](https://huggingface.co/settings/tokens)
 2. Create a new token with "Read" permissions
+3. Copy the token to the `.env` file
 
 ### 7. Download the Base Model
 
@@ -194,18 +247,24 @@ The model files will be stored in `merged_coder_1.5b/` directory.
 
 ## Running the Application
 
-### Method 1: Automated (Recommended for Windows)
+### Method 1: Automated
 
-Simply run the PowerShell script that starts both backend and frontend:
+#### Windows (PowerShell)
 
 ```powershell
 .\run-all.ps1
 ```
 
+#### Linux/Mac
+
+```bash
+chmod +x run-all.sh
+./run-all.sh
+```
+
 This script will:
 1. Start the FastAPI backend on `http://127.0.0.1:8000`
 2. Start the Vite dev server on `http://127.0.0.1:5173`
-3. Open both servers in separate PowerShell windows
 
 ### Method 2: Manual Startup
 
@@ -213,9 +272,13 @@ If you prefer to run components separately:
 
 #### Start the Backend
 
-```powershell
+```bash
 # Activate venv first
-& "C:\Local Disk D\Kubectl_assistant\venv\Scripts\Activate.ps1"
+# Linux/Mac
+source venv/bin/activate
+
+# Windows (PowerShell)
+venv\Scripts\Activate
 
 # Run FastAPI server
 python -m uvicorn api:app --host 127.0.0.1 --port 8000 --reload
@@ -223,9 +286,9 @@ python -m uvicorn api:app --host 127.0.0.1 --port 8000 --reload
 
 #### Start the Frontend
 
-```powershell
+```bash
 cd ui
-npm run dev -- --host 127.0.0.1 --port 5173
+npm run dev
 ```
 
 ### Access the Application
@@ -274,7 +337,7 @@ The sidebar provides several controls:
 
 You can also run the application in CLI mode:
 
-```powershell
+```bash
 python main.py
 ```
 
@@ -299,7 +362,7 @@ import os
 
 # Base model settings
 BASE_MODEL_PATH = os.getenv("BASE_MODEL_PATH", "Qwen/Qwen2.5-Coder-1.5B-Instruct")
-ADAPTER_PATH = os.getenv("ADAPTER_PATH", "C:\\Local Disk D\\Internship\\INTERNSHIP\\MODELS_TRAINED\\latest_2")
+ADAPTER_PATH = os.getenv("ADAPTER_PATH", "")
 
 # ChromaDB settings
 CHROMA_DB_PATH = os.getenv("CHROMA_DB_PATH", "k8s_rag_db")
@@ -327,7 +390,7 @@ You can override defaults via environment variables:
 |----------|---------|-------------|
 | `HF_TOKEN` | (none) | HuggingFace access token |
 | `BASE_MODEL_PATH` | `merged_coder_1.5b` | Path to base model |
-| `ADAPTER_PATH` | (custom) | Path to LoRA adapter |
+| `ADAPTER_PATH` | (empty) | Path to LoRA adapter |
 | `CHROMA_DB_PATH` | `k8s_rag_db` | ChromaDB database path |
 | `COLLECTION_NAME` | `kubectl_docs` | ChromaDB collection name |
 | `EMBED_MODEL` | `all-MiniLM-L6-v2` | Sentence transformer model |
@@ -448,11 +511,15 @@ The `train_adapter.py` script uses:
 **Error**: `Port 8000 already in use`
 
 **Solutions**:
-```powershell
-# Find the process using the port
-Get-NetTCPConnection -LocalPort 8000
 
-# Or change port in run-all.ps1
+```bash
+# Linux/Mac - Find and kill process
+lsof -i :8000
+kill -9 <PID>
+
+# Windows - Find and kill process
+netstat -ano | findstr :8000
+taskkill /PID <PID> /F
 ```
 
 ### Issue: Out of memory
@@ -466,12 +533,18 @@ Get-NetTCPConnection -LocalPort 8000
 ### Issue: Import errors
 
 **Solutions**:
-```powershell
+
+```bash
 # Reinstall dependencies
 pip install --upgrade -r requirements.txt
 
 # Verify venv activation
-& "C:\Local Disk D\Kubectl_assistant\venv\Scripts\Activate.ps1"
+# Linux/Mac
+source venv/bin/activate
+python -c "import torch; print(torch.__version__)"
+
+# Windows
+venv\Scripts\Activate
 python -c "import torch; print(torch.__version__)"
 ```
 
@@ -489,7 +562,7 @@ python -c "import torch; print(torch.__version__)"
 2. Feedback entries need both "chosen" and "rejected" fields for DPO
 3. Check GPU availability or reduce batch size
 
-## API Endpoints
+## API Reference
 
 The FastAPI backend exposes the following endpoints:
 
@@ -593,31 +666,40 @@ The RAG system retrieves from:
 5. Optional reranking with cross-encoder
 6. Final top-K: 4 chunks (configurable)
 
-## Security Considerations
+## Security
 
 - Commands generated are suggestions - always verify before running
 - The application does not connect to actual Kubernetes clusters
 - Model files and database are stored locally
+- Keep your HuggingFace token secure and never commit it to version control
 
 ## License
 
-This project is provided as-is for educational and development purposes.
+This project is provided as-is for educational and development purposes. See the LICENSE file for details.
 
 ## Credits
 
 - **Base Model**: [Qwen/Qwen2.5-Coder-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct)
 - **Document Model**: [Qwen/Qwen3.5-2B](https://huggingface.co/Qwen/Qwen3.5-2B)
-- **RAG Datasets**: ComponentSoft/k8s-kubectl-cot-20k, ComponentSoft/k8s-kubectl-35k, ComponentSoft/k8s-kubectl, sozercan/k8s-instructions
-- **Embedding Model**: sentence-transformers/all-MiniLM-L6-v2
-- **Reranker**: cross-encoder/ms-marco-MiniLM-L-6-v2
+- **RAG Datasets**: [ComponentSoft/k8s-kubectl-cot-20k](https://huggingface.co/datasets/ComponentSoft/k8s-kubectl-cot-20k), [ComponentSoft/k8s-kubectl-35k](https://huggingface.co/datasets/ComponentSoft/k8s-kubectl-35k), [sozercan/k8s-instructions](https://huggingface.co/datasets/sozercan/k8s-instructions)
+- **Embedding Model**: [sentence-transformers/all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
+- **Reranker**: [cross-encoder/ms-marco-MiniLM-L-6-v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L-6-v2)
 
 ## Quick Reference
 
-```powershell
+```bash
 # Activate environment
-& "C:\Local Disk D\Kubectl_assistant\venv\Scripts\Activate.ps1"
+# Linux/Mac
+source venv/bin/activate
 
-# Start everything
+# Windows (PowerShell)
+venv\Scripts\Activate
+
+# Start everything (platform-specific)
+# Linux/Mac
+./run-all.sh
+
+# Windows
 .\run-all.ps1
 
 # Manual start
